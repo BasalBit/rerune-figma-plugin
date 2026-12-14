@@ -124,6 +124,21 @@ describe("COMMUNITY_LISTING.md", () => {
     expect(answers).not.toMatch(/stores only a keyed HMAC-SHA256 hash of it\./)
   })
 
+  it("answers the security self-assessment with the published security page, and claims only what is live", () => {
+    const answers = section(listing, "## Data security disclosure")
+    // Figma asks a plugin with its own backend for a documented vulnerability process and documented standards.
+    const process = answers.split("\n").find((line) => line.startsWith("2. **")) ?? ""
+    const standards = answers.split("\n").find((line) => line.startsWith("3. **")) ?? ""
+    expect(process).toContain("Yes: <https://rerune.io/security>")
+    expect(process).toContain("<https://rerune.io/.well-known/security.txt>")
+    expect(process).toContain("within 3 business days")
+    expect(standards).toContain("no ISO 27001 or SOC 2 certification")
+    expect(answers).toContain("<https://rerune.io/security#accounts>")
+    expect(answers).not.toContain("BasalBit to confirm")
+    // Google sign-in is configured in Keycloak but not offered, and passkeys are not built.
+    expect(answers.split("\n").filter((line) => /^\d+\. \*\*/.test(line)).join("\n")).not.toMatch(/google|passkey/i)
+  })
+
   it("says where screenshots and their records live, as the server stores them and the dashboard's legal pages say", () => {
     const answers = section(listing, "## Data security disclosure")
     // Only the dev Storage zone's city is confirmed; the dashboard says "Germany" until ops confirm production.
@@ -146,7 +161,7 @@ describe("COMMUNITY_LISTING.md", () => {
     expect(storage).toContain("and, whatever that setting says, the image of each frame ReRune requested when the user chooses **Update screenshots**")
     expect(storage).not.toMatch(/on \(the default\)[^;]*Update screenshots/)
     expect(storage).not.toMatch(/positions|names/)
-    expect(section(listing, "## Before you submit")).toContain("production bunny.net Storage zone is in Germany with no replication regions")
+    expect(section(listing, "## Before you submit")).toContain("production bunny.net Storage zone has no replication regions (confirmed by BasalBit on 2026-12-14)")
   })
 
   it("tells reviewers about AI, MCP and writes, with the plugin's real labels", () => {
